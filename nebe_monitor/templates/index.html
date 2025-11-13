@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Website Status Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2em; background: #f4f4f4; }
+    h1 { color: #333; }
+    .status {
+      font-size: 1.5em;
+      padding: 10px 20px;
+      display: inline-block;
+      border-radius: 5px;
+      color: white;
+    }
+    .LIVE { background: #28a745; }
+    .DOWN { background: #dc3545; }
+    #log { margin-top: 20px; background: white; padding: 10px; border-radius: 5px; }
+    button { padding: 10px 20px; margin-top: 10px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Website Status Dashboard</h1>
+  <div id="status" class="status">Loading...</div>
+
+  <div id="timestamp"></div>
+
+  <div id="log"></div>
+
+  <button onclick="exportReport()">Download Report</button>
+
+  <script>
+    async function fetchStatus() {
+      const res = await fetch('/status');
+      const data = await res.json();
+      const el = document.getElementById('status');
+      el.className = 'status ' + data.status;
+      el.textContent = data.status;
+      document.getElementById('timestamp').textContent = 'Last checked: ' + data.timestamp;
+    }
+
+    async function fetchLog() {
+      const res = await fetch('/log');
+      const data = await res.json();
+      const logDiv = document.getElementById('log');
+      logDiv.innerHTML = '<h3>Log</h3>' + data.map(e => `${e.timestamp}: ${e.status}`).join('<br>');
+    }
+
+    function exportReport() {
+      window.location.href = '/export';
+    }
+
+    setInterval(() => {
+      fetchStatus();
+      fetchLog();
+    }, 5000);
+
+    fetchStatus();
+    fetchLog();
+  </script>
+</body>
+</html>
